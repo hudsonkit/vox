@@ -43,7 +43,8 @@ let package = Package(
             path: "swift/Sources/HudsonSpeechEngine",
             resources: [
                 .copy("Resources/mlx_audio_provider.py"),
-                .copy("Resources/models.json")
+                .copy("Resources/models.json"),
+                .copy("Resources/ThirdPartyNotices")
             ]
         ),
         .target(

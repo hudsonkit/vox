@@ -3,10 +3,8 @@ import { ArrowUpRight, Download, Github } from "lucide-react";
 import { CopyCommand } from "../components/copy-command";
 import { DictationIndicator } from "../components/dictation-indicator";
 import { ScreenshotLightbox } from "../components/screenshot-lightbox";
-import cliPkg from "../../packages/cli/package.json";
 
-const VOX_VERSION = cliPkg.version;
-const VOX_RELEASE_URL = `https://github.com/hudsonkit/vox/releases/tag/v${VOX_VERSION}`;
+const VOX_RELEASE_URL = "https://github.com/hudsonkit/vox/releases/latest";
 
 const featureRows = [
   { idx: "01", title: "Transcription", body: "Turn recorded files or live microphone audio into text, with word timings when you need them." },
@@ -42,7 +40,7 @@ export default function Home() {
             rel="noreferrer noopener"
             className="text-secondary transition-colors hover:text-accent"
           >
-            vox v{VOX_VERSION}
+            Latest Vox release
           </Link>
           <span className="hidden items-center gap-2 text-secondary sm:inline-flex">
             <span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
@@ -356,7 +354,7 @@ export default function Home() {
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="inline-block h-2 w-2 rounded-sm bg-accent" />
             <span className="text-ink">vox</span>
-            <span>v{VOX_VERSION} · local-first</span>
+            <span>local-first</span>
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             <Link href="/docs/overview" className="transition-colors hover:text-accent">/docs</Link>

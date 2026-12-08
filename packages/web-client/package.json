@@ -1,6 +1,6 @@
 {
   "name": "@voxd/client",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "type": "module",
   "description": "Browser client for local transcription with Vox Companion.",
   "main": "./dist/index.js",
@@ -25,7 +25,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/arach/vox.git",
+    "url": "git+https://github.com/hudsonkit/vox.git",
     "directory": "packages/web-client"
   },
   "scripts": {

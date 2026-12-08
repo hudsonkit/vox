@@ -1091,7 +1091,7 @@ interface MinivoxInstallOptions {
 }
 
 export function minivoxReleaseDownloadURL(version = CLI_VERSION): string {
-  return `https://github.com/arach/vox/releases/download/v${version}/Minivox.dmg`;
+  return `https://github.com/hudsonkit/vox/releases/download/v${version}/Minivox.dmg`;
 }
 
 export const MINIVOX_MINIMUM_MACOS_MAJOR = 26;
@@ -1159,7 +1159,7 @@ async function handleInstall(target: string | undefined, args: string[]): Promis
   const voxdPath = resolveVoxdBinary();
   if (!voxdPath) {
     throw new Error(
-      "voxd binary not found. Install Vox.app from https://github.com/arach/vox/releases, " +
+      "voxd binary not found. Install Vox.app from https://github.com/hudsonkit/vox/releases, " +
       "or place voxd at ~/.vox/bin/voxd, or build it locally with `swift build --package-path swift --product voxd`."
     );
   }
@@ -1471,7 +1471,7 @@ function resolveOrBuildVoxdBinary(): string {
   const repoRoot = resolveRepoRoot();
   if (!repoRoot) {
     throw new Error(
-      "voxd binary not found. Install Vox.app from https://github.com/arach/vox/releases, " +
+      "voxd binary not found. Install Vox.app from https://github.com/hudsonkit/vox/releases, " +
       "or place voxd at ~/.vox/bin/voxd before running CLI commands.",
     );
   }

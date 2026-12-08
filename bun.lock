@@ -10,17 +10,17 @@
     },
     "packages/cli": {
       "name": "@voxd/cli",
-      "version": "0.4.5",
+      "version": "0.5.3",
       "bin": {
         "vox": "./dist/index.js",
       },
       "dependencies": {
-        "@voxd/sdk": "workspace:*",
+        "@voxd/sdk": "0.5.3",
       },
     },
     "packages/client": {
       "name": "@voxd/sdk",
-      "version": "0.4.5",
+      "version": "0.5.3",
     },
     "packages/tui": {
       "name": "@voxd/tui",
@@ -37,7 +37,7 @@
     },
     "packages/web-client": {
       "name": "@voxd/client",
-      "version": "0.4.5",
+      "version": "0.5.3",
       "devDependencies": {
         "typescript": "^5.9.2",
       },
