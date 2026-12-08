@@ -11,12 +11,13 @@ struct MinivoxSettingsView: View {
     @Environment(\.colorScheme) private var systemColorScheme
 
     /// Shared with the standalone Settings window so both surfaces fit without scrolling.
+    static let preferredWidth: CGFloat = 400
     static let preferredHeight: CGFloat = 390
 
     private enum Metrics {
         static let rowHeight: CGFloat = 44
         static let iconWidth: CGFloat = 16
-        static let trailingControlWidth: CGFloat = 156
+        static let trailingControlWidth: CGFloat = 182
         static let cardPadding: CGFloat = 12
         static let cornerRadius: CGFloat = 10
     }
@@ -30,7 +31,7 @@ struct MinivoxSettingsView: View {
 
                     if model.isCapturingShortcut || !model.statusMessage.isEmpty {
                         Text(model.statusMessage)
-                            .font(.system(size: 9, design: .monospaced))
+                            .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, 2)
@@ -44,8 +45,8 @@ struct MinivoxSettingsView: View {
                 Text("Minivox \(version) · local-first")
                 Spacer()
             }
-            .font(.system(size: 8, weight: .regular, design: .monospaced))
-            .foregroundStyle(.tertiary)
+            .font(.system(size: 10, weight: .regular, design: .monospaced))
+            .foregroundStyle(.secondary)
             .padding(.horizontal, 14)
             .frame(height: 30)
             .background(palette.strip)
@@ -170,7 +171,7 @@ struct MinivoxSettingsView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .help("Clear shortcut")
                         .accessibilityLabel("Clear dictation shortcut")
                     }
@@ -285,9 +286,9 @@ struct MinivoxSettingsView: View {
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title.uppercased())
-                .font(.system(size: 7.5, weight: .medium, design: .monospaced))
+                .font(.system(size: 10, weight: .medium, design: .monospaced))
                 .tracking(1.4)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .padding(.leading, 2)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityLabel(title)
@@ -320,13 +321,13 @@ struct MinivoxSettingsView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 12))
+                    .font(.system(size: 13))
                     .lineLimit(1)
 
                 if let detail {
                     Text(detail)
-                        .font(.system(size: 9, design: .monospaced))
-                        .foregroundStyle(detailTint.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.tertiary))
+                        .font(.system(size: 11))
+                        .foregroundStyle(detailTint.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.secondary))
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }

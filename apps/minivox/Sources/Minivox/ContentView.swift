@@ -32,7 +32,7 @@ struct ContentView: View {
                 }
             }
         }
-        .frame(width: 336)
+        .frame(width: page == .settings ? MinivoxSettingsView.preferredWidth : 336)
         .background(palette.background)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .background(PopoverWindowConfiguration(colorScheme: effectiveColorScheme))

@@ -18,10 +18,11 @@ struct MinivoxModelPicker: View {
         .disabled(!model.canSwitchModel)
         .accessibilityLabel("Transcription model")
         .accessibilityValue(model.selectedModel.title)
-        .help(
-            model.canSwitchModel
-                ? "Choose the on-device transcription model"
-                : "Finish the current dictation to switch models"
-        )
+        .help(helpText)
+    }
+
+    private var helpText: String {
+        if model.isWarmingASR { return "Wait for the model to finish loading before switching" }
+        return model.canSwitchModel ? "Choose the on-device transcription model" : "Finish the current dictation to switch models"
     }
 }
