@@ -4,7 +4,9 @@ import { CopyCommand } from "../components/copy-command";
 import { DictationIndicator } from "../components/dictation-indicator";
 import { ScreenshotLightbox } from "../components/screenshot-lightbox";
 
-const VOX_RELEASE_URL = "https://github.com/hudsonkit/vox/releases/latest";
+import cliPkg from "../../packages/cli/package.json";
+
+const VOX_RELEASE_NOTE_HREF = "/blog/vox-0-6-1";
 
 const featureRows = [
   { idx: "01", title: "Transcription", body: "Turn recorded files or live microphone audio into text, with word timings when you need them." },
@@ -35,12 +37,10 @@ export default function Home() {
       <div className="sticky top-0 z-50 border-b border-line bg-canvas">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
           <Link
-            href={VOX_RELEASE_URL}
-            target="_blank"
-            rel="noreferrer noopener"
+            href={VOX_RELEASE_NOTE_HREF}
             className="text-secondary transition-colors hover:text-accent"
           >
-            Latest Vox release
+            Vox {cliPkg.version}
           </Link>
           <span className="hidden items-center gap-2 text-secondary sm:inline-flex">
             <span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />

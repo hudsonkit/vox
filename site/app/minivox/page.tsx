@@ -218,7 +218,7 @@ export default function MinivoxPage() {
               <Mic className="h-5 w-5 text-accent" strokeWidth={1.7} />
               <h3 className="mt-5 text-lg font-semibold text-ink">On-device transcription</h3>
               <p className="mt-3 text-[14px] leading-7 text-secondary">
-                In Minivox 0.5.3, choose Parakeet v3 or Cohere Nano in Settings. Both transcribe on your Mac. Warm up your model before recording to avoid waiting on the first take.
+                In Minivox 0.6.1, choose Parakeet v3 or Cohere Nano in Settings. Both transcribe on your Mac. Warm up your model before recording to avoid waiting on the first take.
               </p>
             </article>
           </div>

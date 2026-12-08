@@ -20,7 +20,7 @@
 
 ## Add package dependency
 
-- remote dependency: `.package(url: "https://github.com/hudsonkit/vox.git", from: "0.5.2")`
+- remote dependency: `.package(url: "https://github.com/hudsonkit/vox.git", from: "0.6.1")`
 - sibling checkout dependency: `.package(path: "../vox/swift")`
 - required products for app embed: `VoxCore`, `VoxEngine`
 - optional product for Apple playback: `VoxAppleSpeech` / `AppleSpeechOutputController`

@@ -71,7 +71,7 @@ bunx @voxd/cli@latest install mini
 2. Press **Right ⌘M** and allow microphone and Accessibility access.
 3. Speak, then press **Right ⌘M** again. The text is copied and pasted where your cursor was.
 
-Run `minivox settings` to choose your model, microphone, and shortcut. Parakeet v3 is the default. Cohere Nano is also available in 0.5.3. Both run on your Mac. The first dictation downloads the selected model if needed. Use the warm-up button to load it before recording.
+Run `minivox settings` to choose your model, microphone, and shortcut. Parakeet v3 is the default. Cohere Nano is also available in 0.6.1. Both run on your Mac. The first dictation downloads the selected model if needed. Use the warm-up button to load it before recording.
 
 Minivox uses [Vox in your app](./start-swift.md): there is no daemon, just a Swift app linking the Vox packages. Its source is in [`apps/minivox`](https://github.com/hudsonkit/vox/tree/main/apps/minivox) and short enough to read in one sitting.
 
@@ -127,7 +127,7 @@ Or in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/hudsonkit/vox.git", from: "0.5.2"),
+    .package(url: "https://github.com/hudsonkit/vox.git", from: "0.6.1"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
@@ -675,7 +675,7 @@ and iOS 17+. Minivox uses that same direct path and requires macOS 26+.
 Add the package from GitHub:
 
 ```swift
-.package(url: "https://github.com/hudsonkit/vox.git", from: "0.5.2")
+.package(url: "https://github.com/hudsonkit/vox.git", from: "0.6.1")
 ```
 
 For a sibling checkout during local development, use a path dependency instead:
@@ -3505,7 +3505,7 @@ Source: docs/agent/apple-embed.agent.md
 
 ## Add package dependency
 
-- remote dependency: `.package(url: "https://github.com/hudsonkit/vox.git", from: "0.5.2")`
+- remote dependency: `.package(url: "https://github.com/hudsonkit/vox.git", from: "0.6.1")`
 - sibling checkout dependency: `.package(path: "../vox/swift")`
 - required products for app embed: `VoxCore`, `VoxEngine`
 - optional product for Apple playback: `VoxAppleSpeech` / `AppleSpeechOutputController`

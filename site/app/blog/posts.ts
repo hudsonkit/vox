@@ -8,6 +8,59 @@ export interface BlogPost {
 
 export const posts: BlogPost[] = [
   {
+    slug: "vox-0-6-1",
+    title: "Vox 0.6.1 adds a model switcher to Minivox",
+    date: "2026-12-08",
+    summary:
+      "Choose Cohere Nano or Parakeet v3 in Minivox Settings and see when your model is ready to dictate.",
+    content: `Open Minivox Settings and choose **Dictation → Model** to switch between Parakeet v3 and Cohere Transcribe 2.0 Nano. Both transcribe on your Mac. Minivox remembers your choice between launches. Parakeet v3 remains the default for new installs.
+
+The model row shows whether the selected model is installed or loaded. Use the warm-up button to prepare it before recording. Your microphone and keyboard shortcut are in the same section.
+
+[Download Minivox](/minivox/)`,
+  },
+  {
+    slug: "vox-0-6-0",
+    title: "Vox 0.6.0 adds direct Core ML Cohere Transcribe and native ANE streaming",
+    date: "2026-12-08",
+    summary:
+      "Cohere Transcribe 2.0 Nano now runs directly on Core ML inside Vox with zero third-party Swift package dependencies, alongside native ANE streaming, our own Parakeet v3 conversion, and private Unix transport for shared voxd.",
+    content: `Vox 0.6.0 ships native Core ML support for Cohere Transcribe 2.0 Nano, shared Apple Neural Engine streaming ASR, our own Core ML Parakeet v3 conversion, and an authenticated private Unix transport for local apps sharing \`voxd\`.
+
+## Cohere Transcribe 2.0 Nano runs directly on Core ML
+
+Vox now registers \`cohere:transcribe-2-nano\` as a built-in ASR provider. It runs on the Apple Neural Engine using an INT8 FastConformer encoder, an FP16 256-slot cache-external decoder, and an FP32 CTC and word-boundary alignment head for 10 ms word timings across 14 languages.
+
+The Cohere Core ML pipeline, mel spectrogram, and word aligner live directly inside \`HudsonSpeechEngine\`. Removing the external FluidAudio Swift package drops the 94 MB build-time \`NemoTextProcessing.xcframework\` fetch and leaves the Vox Swift package with zero third-party SwiftPM dependencies.
+
+Single-window warmup stays active on faint audio probes so preloaded sessions actually compile and prime the Neural Engine before the first real dictation. \`VoxASRBench\` now benchmarks \`cohere:\` models alongside Parakeet, and the model catalog also adds MLX entries for \`cohere-transcribe-2.0-nano-8bit\` and \`cohere-transcribe-2.0-8bit\`.
+
+## First-party Parakeet v3 Core ML conversion
+
+\`parakeet:v3\` now downloads from \`arach/parakeet-tdt-0.6b-v3-coreml@743fa35\`, converted from NVIDIA's checkpoint with a six-bit grouped-palette encoder. Greedy LibriSpeech WER measures 2.76% on test-clean and 4.11% on test-other, and the revisioned cache folder keeps existing installs separate.
+
+## Native ANE streaming and explicit model residency
+
+\`NativeStreamingASR.shared\` adds shared Apple Neural Engine streaming ASR on macOS 14.4+ and iOS 17.4+ using Nemotron Unified. Embedded callers now get explicit \`install\`, \`preload\`, \`unload\`, and \`deleteModel\` lifecycle calls backed by process-wide residency leases, actual \`MLComputePlan\` placement reporting, and bounded idle unload.
+
+## Private Unix transport and scoped providers
+
+Multiple apps on the same Mac can now share one \`voxd\` instance over an authenticated private Unix socket using the lightweight \`VoxClient\` Swift package, without duplicating Core ML model memory across processes. This release also adds request-scoped ElevenLabs synthesis and voices, plus scoped Scribe and Deepgram meeting annotation.
+
+## Upgrade
+
+\`\`\`swift
+dependencies: [
+    .package(url: "https://github.com/hudsonkit/vox.git", from: "0.6.0"),
+]
+\`\`\`
+
+\`\`\`bash
+npm install -g @voxd/cli@0.6.0
+vox models preload cohere:transcribe-2-nano
+\`\`\``,
+  },
+  {
     slug: "why-vox",
     title: "Why I Built Vox",
     date: "2026-03-15",
