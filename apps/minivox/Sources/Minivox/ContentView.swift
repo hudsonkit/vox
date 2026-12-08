@@ -260,6 +260,9 @@ struct ContentView: View {
 
             Spacer(minLength: 0)
 
+            MinivoxModelPicker(model: model)
+                .controlSize(.small)
+
             if !model.asrReadyInMemory {
                 Button {
                     model.warmASR()
@@ -269,7 +272,7 @@ struct ContentView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(model.isRecording || model.isWorking || model.isWarmingASR)
-                .help("Warm up Parakeet")
+                .help("Warm up \(model.selectedModel.title)")
             }
         }
         .padding(.horizontal, 13)
@@ -292,7 +295,7 @@ struct ContentView: View {
 
     private var actionDetail: String {
         if model.isRecording { return "Speak" }
-        if model.isWarmingASR { return "Loading Parakeet" }
+        if model.isWarmingASR { return "Loading \(model.selectedModel.title)" }
         if model.isWorking { return "Working locally" }
         if model.didPaste { return "Inserted in active app" }
         if model.didCopy && !model.transcript.isEmpty { return "Ready in clipboard" }

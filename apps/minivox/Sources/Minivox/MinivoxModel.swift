@@ -7,10 +7,6 @@ import Foundation
 import VoxCore
 import VoxEngine
 
-private enum MinivoxConfig {
-    static let asrModelId = "parakeet:v3"
-}
-
 private struct RecordedClip: Sendable {
     let url: URL
     let duration: TimeInterval
@@ -47,9 +43,9 @@ final class MinivoxModel: ObservableObject {
     @Published private(set) var dictationPhase: DictationPhase = .idle
     @Published var isWarmingASR = false
     @Published var asrReadyInMemory = false
-    @Published var asrStateTitle = "Checking Parakeet"
-    @Published var asrStateDetail = "Checking whether Parakeet is ready."
-    @Published var microphoneStatus = "Microphone access not checked."
+    @Published private(set) var selectedModel: MinivoxTranscriptionModel
+    @Published private(set) var modelAvailability = "Checking…"
+    @Published private(set) var microphonePermission = MicrophonePermission.statusString()
     @Published var statusMessage = ""
     @Published var transcript = ""
     @Published var transcriptionMetrics: TranscriptionMetrics?
@@ -69,7 +65,7 @@ final class MinivoxModel: ObservableObject {
     /// Whether this dictation has a live preview running.
     @Published private(set) var hasLivePreview = false
 
-    private let asr = EngineManager()
+    private var asr: EngineManager
     private let historyRecorder = SpeechHistoryRecorder()
     private let recorder = MicrophoneFileRecorder()
     private let preview = MinivoxLivePreview()
@@ -77,13 +73,31 @@ final class MinivoxModel: ObservableObject {
     private var shortcutController: GlobalShortcutController?
     private var shortcutEventMonitor: Any?
     private var recordingStartedAt: Date?
-    private var isStartingRecording = false
+    @Published private var isStartingRecording = false
     private var activeOperations = 0 {
         didSet { isWorking = activeOperations > 0 }
     }
     private var phaseResetTask: Task<Void, Never>?
 
+    var canSwitchModel: Bool {
+        !isStartingRecording && !isRecording && !isWorking && dictationPhase != .transcribing
+    }
+
+    func selectModel(_ choice: MinivoxTranscriptionModel) {
+        guard canSwitchModel, choice != selectedModel else { return }
+        asr = choice.makeEngine()
+        selectedModel = choice
+        UserDefaults.standard.set(choice.rawValue, forKey: MinivoxTranscriptionModel.defaultsKey)
+        asrReadyInMemory = false
+        modelAvailability = "Checking…"
+        statusMessage = ""
+        Task { await refreshASRState() }
+    }
+
     init() {
+        let choice = MinivoxTranscriptionModel.saved()
+        selectedModel = choice
+        asr = choice.makeEngine()
         UserDefaults.standard.register(defaults: [Self.autoPasteDefaultsKey: true])
         dictationShortcut = Self.loadShortcut()
         preferredInputDeviceId = (try? VoxPreferences.load())?.speech.preferredInputDeviceId ?? ""
@@ -366,9 +380,10 @@ final class MinivoxModel: ObservableObject {
         defer { keepLastRecording(clip.url) }
         logRecording(clip)
 
+        let modelId = selectedModel.rawValue
         let output = try await asr.transcribe(
             url: clip.url,
-            modelId: MinivoxConfig.asrModelId
+            modelId: modelId
         )
         await refreshASRState()
 
@@ -386,7 +401,7 @@ final class MinivoxModel: ObservableObject {
             source: .file,
             route: "minivox.dictation",
             clientId: "minivox",
-            modelId: MinivoxConfig.asrModelId,
+            modelId: modelId,
             output: output,
             startedAt: Date().addingTimeInterval(-clip.duration)
         )
@@ -513,14 +528,8 @@ final class MinivoxModel: ObservableObject {
         statusMessage = ""
     }
 
-    private func refreshMicrophoneAvailability() {
-        microphoneStatus = switch MicrophonePermission.statusString() {
-        case "authorized": "Microphone ready."
-        case "not_determined": "Request microphone access to record."
-        case "denied": "Microphone access is denied. Enable it in System Settings."
-        case "restricted": "Microphone access is restricted."
-        default: "Microphone access is unavailable."
-        }
+    func refreshMicrophoneAvailability() {
+        microphonePermission = MicrophonePermission.statusString()
     }
 
     @discardableResult
@@ -538,7 +547,10 @@ final class MinivoxModel: ObservableObject {
     }
 
     private func refreshASRState() async {
-        let info = await asr.models().first(where: { $0.id == MinivoxConfig.asrModelId })
+        let engine = asr
+        let modelId = selectedModel.rawValue
+        let info = await engine.models().first(where: { $0.id == modelId })
+        guard engine === asr else { return }
         applyASRState(info)
     }
 
@@ -553,7 +565,7 @@ final class MinivoxModel: ObservableObject {
         defer { isWarmingASR = false }
 
         statusMessage = ""
-        let info = try await asr.preload(modelId: MinivoxConfig.asrModelId, progress: { _ in })
+        let info = try await asr.preload(modelId: selectedModel.rawValue, progress: { _ in })
         applyASRState(info)
         statusMessage = ""
     }
@@ -561,25 +573,20 @@ final class MinivoxModel: ObservableObject {
     private func applyASRState(_ info: ASRModelInfo?) {
         guard let info else {
             asrReadyInMemory = false
-            asrStateTitle = "Parakeet unknown"
-            asrStateDetail = "Model status is unavailable."
+            modelAvailability = "Unknown"
             return
         }
 
         asrReadyInMemory = info.preloaded
 
         if !info.available {
-            asrStateTitle = "Parakeet unavailable"
-            asrStateDetail = "The transcription backend is unavailable in this build."
+            modelAvailability = "Unavailable"
         } else if info.preloaded {
-            asrStateTitle = "Parakeet ready"
-            asrStateDetail = "Loaded in memory and ready to transcribe."
+            modelAvailability = "Ready"
         } else if info.installed {
-            asrStateTitle = "Parakeet cold"
-            asrStateDetail = "Installed, but not loaded into memory yet."
+            modelAvailability = "Installed"
         } else {
-            asrStateTitle = "Parakeet not installed"
-            asrStateDetail = "The first dictation will install and load the model."
+            modelAvailability = "Needs download"
         }
     }
 

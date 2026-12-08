@@ -80,7 +80,7 @@ final class MinivoxCommandReceiver {
         let rootView = MinivoxSettingsView(model: model)
             .frame(width: 336)
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 336, height: 330),
+            contentRect: NSRect(x: 0, y: 0, width: 336, height: MinivoxSettingsView.preferredHeight),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false

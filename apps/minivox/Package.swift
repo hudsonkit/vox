@@ -28,6 +28,7 @@ let package = Package(
             name: "MinivoxCommand",
             dependencies: ["MinivoxSupport"]
         ),
+        .testTarget(name: "MinivoxModelTests", dependencies: ["Minivox"]),
         .testTarget(
             name: "MinivoxSupportTests",
             dependencies: ["MinivoxSupport"]
