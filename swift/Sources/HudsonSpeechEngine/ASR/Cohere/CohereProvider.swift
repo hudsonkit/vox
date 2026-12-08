@@ -1,5 +1,4 @@
 import CoreML
-import FluidAudio
 import Foundation
 import VoxCore
 
@@ -8,6 +7,7 @@ struct CohereModelManifest: Sendable, Equatable {
     let name: String
     let backend: String
     let repositoryFolderName: String
+    let revision: String
     let variantPrefix: String
     let cacheDirectoryName: String
     let requiredModelDirectories: [String]
@@ -19,6 +19,7 @@ struct CohereModelManifest: Sendable, Equatable {
         name: "Cohere Transcribe 2.0 Nano",
         backend: "cohere",
         repositoryFolderName: "FluidInference/cohere-transcribe-2.0-nano-coreml",
+        revision: "main",
         variantPrefix: "q8",
         cacheDirectoryName: "cohere-transcribe-2.0-nano",
         requiredModelDirectories: [
@@ -163,7 +164,8 @@ struct VoxCohereArtifactDownloader: CohereModelArtifactDownloader {
         func listDirectory(path: String) async throws {
             let items = try await VoxModelHub.listDirectory(
                 repoPath: manifest.repositoryFolderName,
-                path: path
+                path: path,
+                revision: manifest.revision
             )
             for item in items {
                 guard let itemPath = item["path"] as? String,
@@ -193,7 +195,8 @@ struct VoxCohereArtifactDownloader: CohereModelArtifactDownloader {
             try await VoxModelHub.downloadFile(
                 repoPath: manifest.repositoryFolderName,
                 remotePath: file.path,
-                to: destinationURL
+                to: destinationURL,
+                revision: manifest.revision
             )
             downloadedBytes += file.size
 

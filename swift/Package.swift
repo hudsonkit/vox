@@ -26,22 +26,12 @@ let package = Package(
         .executable(name: "voxd", targets: ["voxd"]),
         .executable(name: "vox-asr-bench", targets: ["VoxASRBench"])
     ],
-    dependencies: [
-        .package(
-            url: "https://github.com/FluidInference/FluidAudio.git",
-            revision: "ff94e1411a9936b7a60d9608e571adcb404a2ad6",
-            traits: []
-        )
-    ],
     targets: [
         .target(name: "VoxCore"),
         .target(name: "VoxClient", dependencies: ["VoxCore"]),
         .target(
             name: "HudsonSpeechEngine",
-            dependencies: [
-                "VoxCore",
-                .product(name: "FluidAudio", package: "FluidAudio")
-            ],
+            dependencies: ["VoxCore"],
             path: "Sources/HudsonSpeechEngine",
             resources: [
                 .copy("Resources/mlx_audio_provider.py"),
