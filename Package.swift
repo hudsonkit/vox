@@ -27,13 +27,6 @@ let package = Package(
         .executable(name: "voxttsd", targets: ["VoxTTSRunner"]),
         .executable(name: "voxd", targets: ["voxd"])
     ],
-    dependencies: [
-        .package(
-            url: "https://github.com/FluidInference/FluidAudio.git",
-            revision: "ff94e1411a9936b7a60d9608e571adcb404a2ad6",
-            traits: []
-        )
-    ],
     targets: [
         .target(
             name: "VoxCore",
@@ -46,10 +39,7 @@ let package = Package(
         ),
         .target(
             name: "HudsonSpeechEngine",
-            dependencies: [
-                "VoxCore",
-                .product(name: "FluidAudio", package: "FluidAudio")
-            ],
+            dependencies: ["VoxCore"],
             path: "swift/Sources/HudsonSpeechEngine",
             resources: [
                 .copy("Resources/mlx_audio_provider.py"),
