@@ -41,7 +41,7 @@ func footprintMB() -> Double {
         .filter { $0.pathExtension == "wav" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
       : [input]
     guard !inputs.isEmpty else { throw StreamingASRError.unavailable("No benchmark WAV inputs") }
-    if modelId.hasPrefix("parakeet:v") {
+    if modelId.hasPrefix("parakeet:v") || modelId.hasPrefix("cohere:") {
       try await batch(modelId: modelId, inputs: inputs)
       return
     }
@@ -144,7 +144,8 @@ func footprintMB() -> Double {
   }
 
   private static func batch(modelId: String, inputs: [URL]) async throws {
-    let engine = EngineManager(provider: ParakeetProvider())
+    let provider: any ASRProvider = modelId.hasPrefix("cohere:") ? CohereProvider() : ParakeetProvider()
+    let engine = EngineManager(provider: provider)
     guard await engine.models().contains(where: { $0.id == modelId && $0.installed }) else {
       throw StreamingASRError.unavailable(
         "Install the pinned batch model before benchmarking; batch model directory is resolved through VOX_HOME"

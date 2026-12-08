@@ -270,7 +270,7 @@ private actor CohereModelSession {
             models: models,
             language: language,
             transcriptMode: transcriptMode,
-            skipSilentWindows: true
+            skipSilentWindows: samples.count > CohereAsrConfig.maxSamples
         )
     }
 }
