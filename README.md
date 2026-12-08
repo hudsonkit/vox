@@ -108,18 +108,14 @@ The installer opens Minivox automatically. Look for the waveform in the menu bar
 2. Press **Right ⌘M** to start and allow microphone and Accessibility access if asked.
 3. Press **Right ⌘M** again to stop. Minivox copies the result and pastes it when Accessibility access is enabled.
 
-Run `minivox settings` to change the shortcut or microphone. The first dictation may download Parakeet.
+Run `minivox settings` to choose Parakeet v3 or Cohere Nano, the microphone, and the shortcut. The first dictation may download the selected model.
 
-Or install the same signed and notarized release with Homebrew:
-
-```bash
-brew install --cask arach/vox/minivox
-```
+You can also [download the Minivox disk image](https://github.com/hudsonkit/vox/releases/latest/download/Minivox.dmg). Minivox requires macOS 26 or later on Apple Silicon.
 
 What Minivox does:
 
 - records locally from the mic
-- transcribes with Parakeet
+- transcribes with the selected on-device model
 - copies the finished dictation to the clipboard
 - keeps Parakeet warm-up and transcription timing visible
 

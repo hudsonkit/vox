@@ -8,6 +8,18 @@ export interface BlogPost {
 
 export const posts: BlogPost[] = [
   {
+    slug: "vox-0-6-1",
+    title: "Vox 0.6.1 adds a model switcher to Minivox",
+    date: "2026-12-08",
+    summary:
+      "Choose Cohere Nano or Parakeet v3 in Minivox Settings and see when your model is ready to dictate.",
+    content: `Open Minivox Settings and choose **Dictation → Model** to switch between Parakeet v3 and Cohere Transcribe 2.0 Nano. Both transcribe on your Mac. Minivox remembers your choice between launches. Parakeet v3 remains the default for new installs.
+
+The model row shows whether the selected model is installed or loaded. Use the warm-up button to prepare it before recording. Your microphone and keyboard shortcut are in the same section.
+
+[Download Minivox](/minivox/)`,
+  },
+  {
     slug: "vox-0-6-0",
     title: "Vox 0.6.0 adds direct Core ML Cohere Transcribe and native ANE streaming",
     date: "2026-12-08",

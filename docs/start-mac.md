@@ -15,7 +15,7 @@ bunx @voxd/cli@latest install mini
 2. Press **Right ⌘M** and allow microphone and Accessibility access.
 3. Speak, then press **Right ⌘M** again. The text is copied and pasted where your cursor was.
 
-The first dictation downloads the speech model, about 500 MB, so expect a pause once. Run `minivox settings` to change the shortcut or microphone.
+Run `minivox settings` to choose your model, microphone, and shortcut. Parakeet v3 is the default. Cohere Nano is also available in 0.6.1. Both run on your Mac. The first dictation downloads the selected model if needed. Use the warm-up button to load it before recording.
 
 Minivox uses [Vox in your app](./start-swift.md): there is no daemon, just a Swift app linking the Vox packages. Its source is in [`apps/minivox`](https://github.com/hudsonkit/vox/tree/main/apps/minivox) and short enough to read in one sitting.
 

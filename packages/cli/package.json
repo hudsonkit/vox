@@ -1,6 +1,6 @@
 {
   "name": "@voxd/cli",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "type": "module",
   "description": "Command-line tools for local transcription and text-to-speech with Vox.",
   "bin": {
@@ -20,12 +20,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/arach/vox.git",
+    "url": "git+https://github.com/hudsonkit/vox.git",
     "directory": "packages/cli"
   },
   "license": "MIT",
   "dependencies": {
-    "@voxd/sdk": "0.6.0"
+    "@voxd/sdk": "0.6.1"
   },
   "scripts": {
     "build": "bun build ./src/index.ts --outdir ./dist --target node --format esm",

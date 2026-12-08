@@ -27,6 +27,8 @@ jobs:
             --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
             --scratch-path "$RUNNER_TEMP/vox-parakeet-ios" --jobs 3
       - run: xcrun swift test --package-path swift --jobs 3
+      - name: Minivox dictation models and command handling
+        run: xcrun swift test --package-path apps/minivox --jobs 3
       - name: Private speech routes use loopback fixtures, never paid vendors
         run: |
           xcrun swift build --package-path swift --product voxd --jobs 3

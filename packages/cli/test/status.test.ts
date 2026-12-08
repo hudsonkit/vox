@@ -44,7 +44,7 @@ describe("Minivox installer", () => {
 
   it("downloads the release matching the CLI version", () => {
     expect(minivoxReleaseDownloadURL("0.4.0")).toBe(
-      "https://github.com/arach/vox/releases/download/v0.4.0/Minivox.dmg",
+      "https://github.com/hudsonkit/vox/releases/download/v0.4.0/Minivox.dmg",
     );
   });
 

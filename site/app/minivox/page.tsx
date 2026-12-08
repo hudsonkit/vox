@@ -37,6 +37,8 @@ const embedPrompt = `Embed Minivox-style dictation in this project.
 Read the Minivox source at ${sourceUrl} and https://voxd.cc/docs/start-swift. Add the Vox Swift package (VoxCore and VoxEngine) and use VoxDictation: warmUp() when the user shows intent, start() on one shortcut, stop() on the next, then paste result.text where the cursor is. Keep it as small as Minivox.`;
 
 const sourceFiles = [
+  { file: "MinivoxTranscriptionModel.swift", role: "on-device model selection" },
+  { file: "MinivoxModelPicker.swift", role: "shared model picker" },
   { file: "MinivoxModel.swift", role: "record, transcribe, paste" },
   { file: "MinivoxNotch.swift", role: "the recording notch" },
   { file: "MinivoxLivePreview.swift", role: "words as you speak" },
@@ -51,7 +53,7 @@ const sourceFiles = [
 const steps = [
   { idx: "01", icon: Command, title: "Press", body: "Right ⌘M opens the notch and starts recording, from any app." },
   { idx: "02", icon: Mic, title: "Speak", body: "Your words stream into the notch as you talk, transcribed on your Mac." },
-  { idx: "03", icon: TextCursorInput, title: "Paste", body: "Press again. Parakeet finishes the take and the text lands at your cursor." },
+  { idx: "03", icon: TextCursorInput, title: "Paste", body: "Press again. Your selected model transcribes the take and the text lands at your cursor." },
 ];
 
 export default function MinivoxPage() {
@@ -139,11 +141,11 @@ export default function MinivoxPage() {
               Tell your agents to embed it in your favorite project.
             </h2>
             <p className="mt-5 max-w-md text-[15px] leading-7 text-secondary">
-              Minivox is nine Swift files on top of Vox, small enough for an agent to read in one pass. Paste the prompt into Claude Code, Codex, or whatever you build with.
+              Minivox is a small Swift app built on Vox. Paste the prompt into Claude Code, Codex, or whatever you build with.
             </p>
             <div className="mt-8 border border-line bg-canvas">
               <div className="flex items-center justify-between border-b border-line px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                <span>apps/minivox/Sources</span>
+                <span>apps/minivox/Sources/Minivox</span>
                 <span>{sourceFiles.length} files</span>
               </div>
               <ul className="divide-y divide-line">
@@ -214,9 +216,9 @@ export default function MinivoxPage() {
             </article>
             <article className="rounded-sm border border-line bg-panel p-6">
               <Mic className="h-5 w-5 text-accent" strokeWidth={1.7} />
-              <h3 className="mt-5 text-lg font-semibold text-ink">Local Parakeet transcription</h3>
+              <h3 className="mt-5 text-lg font-semibold text-ink">On-device transcription</h3>
               <p className="mt-3 text-[14px] leading-7 text-secondary">
-                Audio never leaves the Mac. Minivox warms the model up ahead of time, so even a long first take comes back in a moment.
+                In Minivox 0.6.1, choose Parakeet v3 or Cohere Nano in Settings. Both transcribe on your Mac. Warm up your model before recording to avoid waiting on the first take.
               </p>
             </article>
           </div>
@@ -247,7 +249,7 @@ export default function MinivoxPage() {
                 <li><span className="mr-2 font-mono text-accent">03</span>Press <span className="font-mono text-ink">Right ⌘M</span> again to stop. Minivox pastes the text at your cursor and leaves a copy on the clipboard.</li>
               </ol>
               <p className="mt-3 text-[12px] leading-5 text-muted">
-                The first dictation may download Parakeet. Open <span className="font-mono text-ink">minivox settings</span> to change the shortcut or microphone.
+                The first dictation may download the selected model. Run <span className="font-mono text-ink">minivox settings</span> to choose your model, microphone, or shortcut.
               </p>
             </div>
             <div className="mt-5 flex flex-wrap gap-4 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">

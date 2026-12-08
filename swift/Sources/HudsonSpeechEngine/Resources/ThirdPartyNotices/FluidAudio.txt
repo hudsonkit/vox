@@ -1,0 +1,6 @@
+HudsonSpeechEngine adapts CohereAsrConfig.swift, CoherePipeline.swift and
+CohereWordAligner.swift from FluidInference/FluidAudio for Vox's direct Core ML
+runtime. The original files are distributed under the Apache License, Version
+2.0. The license is included in FluidAudio-LICENSE.txt.
+
+https://github.com/FluidInference/FluidAudio/tree/ff94e1411a9936b7a60d9608e571adcb404a2ad6

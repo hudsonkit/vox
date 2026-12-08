@@ -208,7 +208,7 @@ export default function DownloadPage() {
             <div className="grid gap-4 border-t border-line bg-canvas p-5 sm:p-6 lg:grid-cols-[0.55fr_1.45fr] lg:items-center">
               <div>
                 <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Install Minivox</p>
-                <p className="mt-2 text-[13px] text-secondary">Same tiny app and command, 2 routes.</p>
+                <p className="mt-2 text-[13px] text-secondary">Requires an Apple Silicon Mac running macOS 26 or later.</p>
               </div>
               <div className="grid min-w-0 gap-3">
                 <div className="grid min-w-0 gap-2 sm:grid-cols-[5rem_minmax(0,1fr)] sm:items-center">
@@ -216,8 +216,8 @@ export default function DownloadPage() {
                   <CopyCommand command="npx -y @voxd/cli@latest install mini" />
                 </div>
                 <div className="grid min-w-0 gap-2 sm:grid-cols-[5rem_minmax(0,1fr)] sm:items-center">
-                  <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">Homebrew</span>
-                  <CopyCommand command="brew install --cask arach/vox/minivox" />
+                  <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">macOS</span>
+                  <Link href="https://github.com/hudsonkit/vox/releases/latest/download/Minivox.dmg" className="text-sm font-medium text-ink underline underline-offset-4 hover:text-accent">Download Minivox.dmg</Link>
                 </div>
                 <p className="text-[11px] leading-5 text-secondary">
                   After installation, use the waveform in the menu bar: put your cursor in any text field, press <span className="font-mono text-ink">Right ⌘M</span> to start, then press it again to transcribe and paste.
