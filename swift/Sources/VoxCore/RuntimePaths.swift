@@ -1,7 +1,7 @@
 import Foundation
 
 public enum VoxVersion {
-    public static let current = "0.5.2"
+    public static let current = "0.6.0"
 }
 
 public struct VoxPortDefinition: Sendable, Equatable {

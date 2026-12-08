@@ -15,7 +15,7 @@ Or in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/hudsonkit/vox.git", from: "0.5.2"),
+    .package(url: "https://github.com/hudsonkit/vox.git", from: "0.6.0"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [

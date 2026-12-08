@@ -34,7 +34,7 @@ and iOS 17+. Minivox uses that same direct path and requires macOS 26+.
 Add the package from GitHub:
 
 ```swift
-.package(url: "https://github.com/hudsonkit/vox.git", from: "0.5.2")
+.package(url: "https://github.com/hudsonkit/vox.git", from: "0.6.0")
 ```
 
 For a sibling checkout during local development, use a path dependency instead:
