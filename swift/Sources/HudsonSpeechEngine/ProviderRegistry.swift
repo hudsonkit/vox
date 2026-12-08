@@ -18,6 +18,9 @@ public actor ProviderRegistry: ASRProvider {
                 case "parakeet", "parakeet-asr":
                     provider = ParakeetProvider()
                     log.info("Registered builtin provider: \(entry.id)")
+                case "cohere", "cohere-transcribe", "cohere-asr":
+                    provider = CohereProvider(env: entry.env)
+                    log.info("Registered builtin Cohere Transcribe provider: \(entry.id)")
                 case "apple-speech", "speech-transcriber", "apple-speech-transcriber":
                     #if os(macOS) && arch(arm64)
                     provider = AppleSpeechTranscriberProvider(env: entry.env)

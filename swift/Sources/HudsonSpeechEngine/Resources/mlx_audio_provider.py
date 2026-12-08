@@ -19,6 +19,8 @@ DEFAULT_ASR_MODELS = [
     "mlx-community/whisper-large-v3-turbo-asr-fp16",
     "mlx-community/Qwen3-ASR-1.7B-8bit",
     "mlx-community/Qwen3-ASR-0.6B-8bit",
+    "mlx-community/cohere-transcribe-2.0-nano-8bit",
+    "mlx-community/cohere-transcribe-2.0-8bit",
     "mlx-community/cohere-transcribe-03-2026-mlx-8bit",
     "mlx-community/nemotron-3.5-asr-streaming-0.6b-8bit",
 ]
@@ -316,6 +318,11 @@ class ProviderRuntime:
         ).strip()
         if language:
             kwargs["language"] = language
+        if "cohere-transcribe-2" in model_id.lower():
+            if not language:
+                kwargs["language"] = "auto"
+            kwargs["transcript_mode"] = os.environ.get("VOX_MLX_AUDIO_TRANSCRIPT_MODE", "clean").strip() or "clean"
+            kwargs["word_timestamps"] = True
 
         result = model.generate(path, **supported_kwargs(model.generate, kwargs))
         inference_ms = now_ms(inference_start)

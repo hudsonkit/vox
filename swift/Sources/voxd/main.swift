@@ -22,6 +22,7 @@ func parsePort() -> UInt16 {
 func defaultASRConfig() -> ProvidersConfig {
     let catalog = ModelCatalogStore.shared
     let parakeetModels = catalog.parakeetModelIDs()
+    let cohereModels = catalog.cohereTranscribeModelIDs()
     let appleSpeechModels = catalog.appleSpeechModelIDs()
     let openaiModels = catalog.openaiTranscribeModelIDs()
     return ProvidersConfig(providers: [
@@ -31,6 +32,12 @@ func defaultASRConfig() -> ProvidersConfig {
             kind: .asr,
             builtin: true,
             models: parakeetModels.isEmpty ? ["parakeet:v3", "parakeet:v2"] : parakeetModels
+        ),
+        ProviderEntry(
+            id: "cohere",
+            kind: .asr,
+            builtin: true,
+            models: cohereModels.isEmpty ? CohereProvider.fallbackModelIDs : cohereModels
         ),
         ProviderEntry(
             id: "apple-speech",
