@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-10-31",
+  "updatedAt": "2026-12-08",
   "plugins": [
     {
       "id": "whistle",
@@ -145,6 +145,29 @@
       }
     },
     {
+      "id": "cohere:transcribe-2-nano",
+      "kind": "asr",
+      "family": "cohere-transcribe",
+      "name": "Cohere Transcribe 2.0 Nano",
+      "vendor": "cohere",
+      "runtime": "coreml",
+      "status": "ready",
+      "languages": "14 languages (auto-detect)",
+      "notes": "450M FastConformer-GQA CoreML dictation model on Apple Neural Engine with clean/verbatim modes and 10 ms word timestamps.",
+      "platforms": ["macOS 14+"],
+      "architectures": ["arm64"],
+      "capabilities": {
+        "fileTranscription": true,
+        "liveTranscription": false,
+        "onDevice": true,
+        "wordTimestamps": true
+      },
+      "source": {
+        "type": "huggingface",
+        "repo": "FluidInference/cohere-transcribe-2.0-nano-coreml"
+      }
+    },
+    {
       "id": "mlx-community/parakeet-tdt-0.6b-v3",
       "kind": "asr",
       "family": "mlx-audio",
@@ -253,6 +276,52 @@
       "source": {
         "type": "huggingface",
         "repo": "mlx-community/Qwen3-ASR-0.6B-8bit"
+      }
+    },
+    {
+      "id": "mlx-community/cohere-transcribe-2.0-nano-8bit",
+      "kind": "asr",
+      "family": "mlx-audio",
+      "name": "Cohere Transcribe 2.0 Nano (MLX)",
+      "vendor": "cohere",
+      "runtime": "mlx-audio",
+      "status": "ready",
+      "languages": "14 languages (auto-detect)",
+      "notes": "450M MLX conversion of Cohere Transcribe 2.0 Nano with clean/verbatim modes and word timestamps; requires mlx-audio.",
+      "platforms": ["macOS 14+"],
+      "architectures": ["arm64"],
+      "capabilities": {
+        "fileTranscription": true,
+        "liveTranscription": false,
+        "onDevice": true,
+        "wordTimestamps": true
+      },
+      "source": {
+        "type": "huggingface",
+        "repo": "mlx-community/cohere-transcribe-2.0-nano-8bit"
+      }
+    },
+    {
+      "id": "mlx-community/cohere-transcribe-2.0-8bit",
+      "kind": "asr",
+      "family": "mlx-audio",
+      "name": "Cohere Transcribe 2.0 (MLX)",
+      "vendor": "cohere",
+      "runtime": "mlx-audio",
+      "status": "ready",
+      "languages": "14 languages (auto-detect)",
+      "notes": "2.15B MLX conversion of Cohere Transcribe 2.0 with clean/verbatim modes and word timestamps; requires mlx-audio.",
+      "platforms": ["macOS 14+"],
+      "architectures": ["arm64"],
+      "capabilities": {
+        "fileTranscription": true,
+        "liveTranscription": false,
+        "onDevice": true,
+        "wordTimestamps": true
+      },
+      "source": {
+        "type": "huggingface",
+        "repo": "mlx-community/cohere-transcribe-2.0-8bit"
       }
     },
     {

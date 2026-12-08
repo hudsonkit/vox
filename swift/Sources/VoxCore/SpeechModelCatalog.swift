@@ -3,6 +3,7 @@ import Foundation
 public enum SpeechModelFamily {
     public static let coreMLStreaming = "coreml-streaming"
     public static let parakeetTDT = "parakeet-tdt"
+    public static let cohereTranscribe = "cohere-transcribe"
     public static let appleSpeech = "apple-speech"
     public static let mlxAudio = "mlx-audio"
     public static let openaiTranscribe = "openai-transcribe"

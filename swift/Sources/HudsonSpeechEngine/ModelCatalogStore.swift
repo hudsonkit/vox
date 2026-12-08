@@ -74,6 +74,10 @@ public final class ModelCatalogStore: @unchecked Sendable {
         parakeetManifests().map(\.modelId)
     }
 
+    public func cohereTranscribeModelIDs() -> [String] {
+        asrModels(family: SpeechModelFamily.cohereTranscribe).map(\.id)
+    }
+
     public func mlxAudioModelIDs() -> [String] {
         asrModels(family: SpeechModelFamily.mlxAudio).map(\.id)
     }
@@ -175,6 +179,15 @@ public final class ModelCatalogStore: @unchecked Sendable {
                         "JointDecision.mlmodelc"
                     ]
                 )
+            ),
+            SpeechModelCatalogEntry(
+                id: "cohere:transcribe-2-nano",
+                family: SpeechModelFamily.cohereTranscribe,
+                name: "Cohere Transcribe 2.0 Nano",
+                vendor: "cohere",
+                runtime: "coreml",
+                languages: "14 languages (auto-detect)",
+                source: SpeechModelSource(type: "huggingface", repo: "FluidInference/cohere-transcribe-2.0-nano-coreml")
             )
         ]
     )
