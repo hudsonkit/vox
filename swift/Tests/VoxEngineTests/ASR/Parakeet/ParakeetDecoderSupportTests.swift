@@ -74,4 +74,9 @@ struct ParakeetDecoderSupportTests {
 
         #expect(copied == [4, 5, 6])
     }
+
+    @Test("Default inference config uses single-stream ANE chunk execution")
+    func defaultInferenceConfigUsesSingleStream() {
+        #expect(ParakeetInferenceConfig.default.parallelChunkConcurrency == 1)
+    }
 }

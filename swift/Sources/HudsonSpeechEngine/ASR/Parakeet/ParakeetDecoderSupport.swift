@@ -46,7 +46,9 @@ struct ParakeetInferenceConfig: Sendable {
         sampleRate: Int = ParakeetConstants.sampleRate,
         tdtConfig: ParakeetTdtConfig = .default,
         encoderHiddenSize: Int = ParakeetConstants.encoderHiddenSize,
-        parallelChunkConcurrency: Int = 4,
+        // Apple Silicon has a single ANE execution pipeline. Keeping chunk execution on one stream
+        // avoids compiling and holding multiple Core ML E5 ANE streams for long dictations.
+        parallelChunkConcurrency: Int = 1,
         streamingEnabled: Bool = true,
         streamingThreshold: Int = 480_000
     ) {

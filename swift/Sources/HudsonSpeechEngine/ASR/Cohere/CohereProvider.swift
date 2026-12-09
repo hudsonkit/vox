@@ -221,45 +221,142 @@ struct VoxCohereArtifactDownloader: CohereModelArtifactDownloader {
     }
 }
 
-private actor CohereModelSession {
+actor CohereModelSession {
+    struct LoadedBackend: Sendable {
+        let transcribe: @Sendable ([Float], CohereAsrConfig.Language?, CohereAsrConfig.TranscriptMode) async throws -> CoherePipeline.TranscriptionResult
+    }
+
+    private struct LoadFlight {
+        let id: UUID
+        let task: Task<LoadedBackend, Error>
+        var progress: ModelProgress
+        var observers: [@Sendable (ModelProgress) -> Void]
+    }
+
     let manifest: CohereModelManifest
     let store: CohereModelStore
-    private let pipeline = CoherePipeline()
-    private var loaded: CoherePipeline.LoadedModels?
-    private let wordTimestamps: Bool
+    private let residency: NativeASRResidency?
+    private let loadBackend: @Sendable (@escaping @Sendable (ModelProgress) -> Void) async throws -> LoadedBackend
+    private var loaded: LoadedBackend?
+    private var loadFlight: LoadFlight?
 
-    init(manifest: CohereModelManifest, store: CohereModelStore, wordTimestamps: Bool) {
+    init(
+        manifest: CohereModelManifest,
+        store: CohereModelStore,
+        wordTimestamps: Bool,
+        residency: NativeASRResidency? = .shared
+    ) {
         self.manifest = manifest
         self.store = store
-        self.wordTimestamps = wordTimestamps
+        self.residency = residency
+        let pipeline = CoherePipeline()
+        self.loadBackend = { progress in
+            let directory = try await store.ensureInstalled(progress: progress)
+            progress(ModelProgress(modelId: manifest.modelId, progress: 0.85, status: "loading"))
+            let models = try await ASRLoadStage(
+                modelId: manifest.modelId,
+                component: "cohere-models",
+                phase: "model-load"
+            ).measureAsync {
+                try await CoherePipeline.loadModels(
+                    encoderDir: directory,
+                    decoderDir: directory,
+                    vocabDir: directory,
+                    model: manifest.pipelineModel,
+                    decoderVariant: .v3,
+                    encoderComputeUnits: .cpuAndNeuralEngine,
+                    decoderComputeUnits: .cpuAndNeuralEngine,
+                    wordTimestamps: wordTimestamps
+                )
+            }
+            return LoadedBackend { samples, language, transcriptMode in
+                try await pipeline.transcribeLong(
+                    audio: samples,
+                    models: models,
+                    language: language,
+                    transcriptMode: transcriptMode,
+                    skipSilentWindows: samples.count > CohereAsrConfig.maxSamples
+                )
+            }
+        }
+    }
+
+    /// Test seam for exercising single-flight loading and `NativeASRResidency` eviction without Core ML artifacts.
+    init(
+        manifest: CohereModelManifest = .transcribe2Nano,
+        store: CohereModelStore = CohereModelStore(),
+        residency: NativeASRResidency? = .shared,
+        loadBackend: @escaping @Sendable (@escaping @Sendable (ModelProgress) -> Void) async throws -> LoadedBackend
+    ) {
+        self.manifest = manifest
+        self.store = store
+        self.residency = residency
+        self.loadBackend = loadBackend
     }
 
     func isPreloaded() -> Bool {
         loaded != nil
     }
 
-    func ensureLoaded(progress: @escaping @Sendable (ModelProgress) -> Void) async throws -> CoherePipeline.LoadedModels {
+    func evict() {
+        loaded = nil
+    }
+
+    func ensureLoaded(progress: @escaping @Sendable (ModelProgress) -> Void) async throws -> LoadedBackend {
         if let loaded {
             progress(ModelProgress(modelId: manifest.modelId, progress: 1.0, status: "ready"))
             return loaded
         }
 
-        let directory = try await store.ensureInstalled(progress: progress)
-        progress(ModelProgress(modelId: manifest.modelId, progress: 0.85, status: "loading"))
+        let task: Task<LoadedBackend, Error>
+        if var flight = loadFlight {
+            flight.observers.append(progress)
+            loadFlight = flight
+            progress(flight.progress)
+            task = flight.task
+        } else {
+            let id = UUID()
+            task = Task { try await self.initialize(flightID: id) }
+            loadFlight = LoadFlight(
+                id: id,
+                task: task,
+                progress: ModelProgress(modelId: manifest.modelId, progress: 0.05, status: "starting"),
+                observers: [progress]
+            )
+        }
+        return try await task.value
+    }
 
-        let models = try await CoherePipeline.loadModels(
-            encoderDir: directory,
-            decoderDir: directory,
-            vocabDir: directory,
-            model: manifest.pipelineModel,
-            decoderVariant: .v3,
-            encoderComputeUnits: .cpuAndNeuralEngine,
-            decoderComputeUnits: .cpuAndNeuralEngine,
-            wordTimestamps: wordTimestamps
-        )
-        self.loaded = models
-        progress(ModelProgress(modelId: manifest.modelId, progress: 1.0, status: "ready"))
-        return models
+    private func initialize(flightID: UUID) async throws -> LoadedBackend {
+        var lease: UUID?
+        do {
+            if let residency {
+                lease = try await residency.acquire(modelId: manifest.modelId, unload: { [weak self] in
+                    await self?.evict()
+                })
+            }
+            let backend = try await loadBackend { [weak self] update in
+                Task { await self?.publishProgress(update, flightID: flightID) }
+            }
+            loaded = backend
+            publishProgress(ModelProgress(modelId: manifest.modelId, progress: 1.0, status: "ready"), flightID: flightID)
+            if let lease, let residency { await residency.release(lease) }
+            loadFlight = nil
+            return backend
+        } catch {
+            if let lease, let residency { await residency.release(lease) }
+            loadFlight = nil
+            throw error
+        }
+    }
+
+    private func publishProgress(_ update: ModelProgress, flightID: UUID) {
+        guard var flight = loadFlight, flight.id == flightID else { return }
+        flight.progress = update
+        loadFlight = flight
+        for observer in flight.observers {
+            observer(update)
+        }
     }
 
     func transcribe(
@@ -267,14 +364,21 @@ private actor CohereModelSession {
         language: CohereAsrConfig.Language?,
         transcriptMode: CohereAsrConfig.TranscriptMode
     ) async throws -> CoherePipeline.TranscriptionResult {
-        let models = try await ensureLoaded { _ in }
-        return try await pipeline.transcribeLong(
-            audio: samples,
-            models: models,
-            language: language,
-            transcriptMode: transcriptMode,
-            skipSilentWindows: samples.count > CohereAsrConfig.maxSamples
-        )
+        let backend = try await ensureLoaded { _ in }
+        var lease: UUID?
+        do {
+            if let residency {
+                lease = try await residency.acquire(modelId: manifest.modelId, unload: { [weak self] in
+                    await self?.evict()
+                })
+            }
+            let result = try await backend.transcribe(samples, language, transcriptMode)
+            if let lease, let residency { await residency.release(lease) }
+            return result
+        } catch {
+            if let lease, let residency { await residency.release(lease) }
+            throw error
+        }
     }
 }
 

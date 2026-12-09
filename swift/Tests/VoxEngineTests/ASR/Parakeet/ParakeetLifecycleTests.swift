@@ -202,7 +202,7 @@ private actor Factory {
         let marker = Marker(); witness.set(marker)
         return ParakeetCoreMLRuntime.Session { [marker, self] samples in
             withExtendedLifetime(marker) {}
-            if samples.count <= ParakeetConstants.maxModelSamples { await inference?.wait() }
+            if samples.count < ParakeetConstants.maxModelSamples { await inference?.wait() }
             return ParakeetInferenceResult(text: "fixture", words: [])
         }
     }

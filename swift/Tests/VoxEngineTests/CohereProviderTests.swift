@@ -47,4 +47,104 @@ struct CohereProviderTests {
         #expect(store.isInstalled())
         #expect(store.installedDirectory() == q8)
     }
+
+    @Test("CohereModelSession deduplicates concurrent loads into one flight")
+    func sessionDeduplicatesConcurrentLoads() async throws {
+        let gate = LoadGate()
+        let residency = NativeASRResidency()
+        let session = CohereModelSession(residency: residency) { progress in
+            progress(ModelProgress(modelId: "cohere:transcribe-2-nano", progress: 0.5, status: "loading"))
+            await gate.wait()
+            return CohereModelSession.LoadedBackend { _, _, _ in
+                CoherePipeline.TranscriptionResult(
+                    text: "ok",
+                    tokenIds: [],
+                    encoderSeconds: 0,
+                    decoderSeconds: 0,
+                    totalSeconds: 0,
+                    cappedWindows: 0
+                )
+            }
+        }
+
+        let first = Task { try await session.ensureLoaded { _ in } }
+        await gate.waitUntilEntered()
+        let second = Task { try await session.ensureLoaded { _ in } }
+        await Task.yield()
+        await gate.release()
+
+        _ = try await first.value
+        _ = try await second.value
+        #expect(await gate.loadCount == 1)
+        #expect(await session.isPreloaded())
+    }
+
+    @Test("CohereModelSession coordinates eviction through NativeASRResidency")
+    func sessionParticipatesInResidencyEviction() async throws {
+        let residency = NativeASRResidency()
+        let parakeetEvictions = EvictionCounter()
+
+        let parakeetLease = try await residency.acquire(modelId: "parakeet:v3") {
+            await parakeetEvictions.record()
+        }
+        await residency.release(parakeetLease)
+
+        let session = CohereModelSession(residency: residency) { _ in
+            CohereModelSession.LoadedBackend { _, _, _ in
+                CoherePipeline.TranscriptionResult(
+                    text: "cohere",
+                    tokenIds: [],
+                    encoderSeconds: 0,
+                    decoderSeconds: 0,
+                    totalSeconds: 0,
+                    cappedWindows: 0
+                )
+            }
+        }
+
+        _ = try await session.ensureLoaded { _ in }
+        #expect(await parakeetEvictions.count == 1)
+        #expect(await session.isPreloaded())
+
+        // Switching back to another native ASR model evicts Cohere.
+        let nextLease = try await residency.acquire(modelId: "parakeet:v3") {}
+        await residency.release(nextLease)
+        #expect(await session.isPreloaded() == false)
+    }
+}
+
+private actor LoadGate {
+    private(set) var loadCount = 0
+    private var entered = false
+    private var released = false
+    private var enteredWaiter: CheckedContinuation<Void, Never>?
+    private var releaseWaiters: [CheckedContinuation<Void, Never>] = []
+
+    func wait() async {
+        loadCount += 1
+        entered = true
+        enteredWaiter?.resume()
+        enteredWaiter = nil
+        if !released {
+            await withCheckedContinuation { releaseWaiters.append($0) }
+        }
+    }
+
+    func waitUntilEntered() async {
+        if !entered {
+            await withCheckedContinuation { enteredWaiter = $0 }
+        }
+    }
+
+    func release() {
+        released = true
+        let waiters = releaseWaiters
+        releaseWaiters = []
+        waiters.forEach { $0.resume() }
+    }
+}
+
+private actor EvictionCounter {
+    private(set) var count = 0
+    func record() { count += 1 }
 }

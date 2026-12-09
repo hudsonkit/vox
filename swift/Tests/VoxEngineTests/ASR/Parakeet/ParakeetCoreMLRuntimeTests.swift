@@ -49,6 +49,7 @@ struct ParakeetCoreMLRuntimeTests {
         try await lateWarmup.value
         #expect(await probe.loadCount == 1)
         #expect(await probe.primeCount == 1)
+        #expect(await probe.primeSampleCounts == [ParakeetConstants.maxModelSamples])
         #expect(await runtime.isPreloaded())
         for caller in ["warmup", "first", "second", "late"] {
             #expect(progress.statuses(caller).filter { $0 == "ready" }.count == 1)
@@ -152,6 +153,7 @@ private enum FixtureError: Error { case load, prime }
 private actor SessionProbe {
     private(set) var loadCount = 0
     private(set) var primeCount = 0
+    private(set) var primeSampleCounts: [Int] = []
     private(set) var transcriptionCount = 0
     private var loadingReleased = false
     private var primingReleased = false
@@ -188,8 +190,9 @@ private actor SessionProbe {
     }
 
     private func transcribe(_ samples: [Float]) async throws -> ParakeetInferenceResult {
-        if samples.count > ParakeetConstants.maxModelSamples {
+        if samples.count >= ParakeetConstants.maxModelSamples {
             primeCount += 1
+            primeSampleCounts.append(samples.count)
             firstPrimeWaiter?.resume()
             firstPrimeWaiter = nil
             if !primingReleased {
