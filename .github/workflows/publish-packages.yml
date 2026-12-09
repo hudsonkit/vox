@@ -5,10 +5,14 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to publish
+        required: false
+        type: string
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   providers:
@@ -16,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -41,11 +47,16 @@ jobs:
   publish:
     needs: providers
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     environment: PRODUCTION
 
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -55,13 +66,17 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
+          node-version: 24
+
+      - name: Install npm with trusted publishing support
+        run: npm install --global npm@11.15.0
 
       - name: Validate tag version
-        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        if: ${{ inputs.tag || startsWith(github.ref, 'refs/tags/v') }}
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${RELEASE_TAG#v}"
           CLI_VERSION="$(node -p "require('./packages/cli/package.json').version")"
           SDK_VERSION="$(node -p "require('./packages/client/package.json').version")"
           WEB_CLIENT_VERSION="$(node -p "require('./packages/web-client/package.json').version")"
@@ -73,15 +88,6 @@ jobs:
               exit 1
             fi
           done
-
-      - name: Validate npm publishing config
-        run: |
-          if [ -z "${NPM_TOKEN}" ]; then
-            echo "::error::Missing required release secret: NPM_TOKEN"
-            exit 1
-          fi
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -119,8 +125,6 @@ jobs:
 
       - name: Publish @voxd/sdk if needed
         working-directory: packages/client
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if npm view "@voxd/sdk@$VERSION" version >/dev/null 2>&1; then
@@ -131,8 +135,6 @@ jobs:
 
       - name: Publish @voxd/client if needed
         working-directory: packages/web-client
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if npm view "@voxd/client@$VERSION" version >/dev/null 2>&1; then
@@ -143,8 +145,6 @@ jobs:
 
       - name: Publish @voxd/cli if needed
         working-directory: packages/cli
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if npm view "@voxd/cli@$VERSION" version >/dev/null 2>&1; then
