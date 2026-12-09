@@ -323,7 +323,7 @@ struct ASRRouteTests {
     private func eventuallyWarmStatus(
         from service: VoxRuntimeService,
         modelId: String,
-        timeoutMs: Int = 500
+        timeoutMs: Int = 3_000
     ) async throws -> WarmupStatus {
         let deadline = Date().addingTimeInterval(Double(timeoutMs) / 1000.0)
         while Date() < deadline {

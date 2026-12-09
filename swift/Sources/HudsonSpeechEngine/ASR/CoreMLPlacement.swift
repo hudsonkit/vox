@@ -1,6 +1,96 @@
 @preconcurrency import CoreML
+import CryptoKit
 import Foundation
 import VoxCore
+
+/// Persists verified encoder ANE placements per (model artifact, OS build, compute units)
+/// so warm launches and reloads skip redundant `MLComputePlan.load` graph passes.
+struct CoreMLPlacementCache: Sendable {
+  struct Key: Codable, Equatable, Sendable {
+    let modelId: String
+    let osVersion: String
+    let computeUnits: Int
+    let artifactSize: Int64
+    let artifactMtimeNanos: Int64
+  }
+
+  private struct Entry: Codable, Sendable {
+    let key: Key
+    let placement: CoreMLPlacement
+  }
+
+  let directory: URL
+  let osVersion: String
+
+  static let shared = CoreMLPlacementCache(
+    directory: RuntimePaths.voxHomeURL()
+      .appendingPathComponent("cache", isDirectory: true)
+      .appendingPathComponent("placement", isDirectory: true),
+    osVersion: ProcessInfo.processInfo.operatingSystemVersionString
+  )
+
+  init(directory: URL, osVersion: String = ProcessInfo.processInfo.operatingSystemVersionString) {
+    self.directory = directory
+    self.osVersion = osVersion
+  }
+
+  func makeKey(url: URL, modelId: String, computeUnits: MLComputeUnits) -> Key? {
+    let probeURL: URL = {
+      let coremlData = url.appendingPathComponent("coremldata.bin")
+      if FileManager.default.fileExists(atPath: coremlData.path) { return coremlData }
+      let mil = url.appendingPathComponent("model.mil")
+      if FileManager.default.fileExists(atPath: mil.path) { return mil }
+      return url
+    }()
+    guard let attrs = try? FileManager.default.attributesOfItem(atPath: probeURL.path),
+          let size = (attrs[.size] as? NSNumber)?.int64Value,
+          let mtime = attrs[.modificationDate] as? Date
+    else {
+      return nil
+    }
+    return Key(
+      modelId: modelId,
+      osVersion: osVersion,
+      computeUnits: computeUnits.rawValue,
+      artifactSize: size,
+      artifactMtimeNanos: Int64((mtime.timeIntervalSince1970 * 1_000_000_000).rounded())
+    )
+  }
+
+  func read(url: URL, modelId: String, computeUnits: MLComputeUnits) -> CoreMLPlacement? {
+    guard let key = makeKey(url: url, modelId: modelId, computeUnits: computeUnits) else { return nil }
+    let file = cacheFileURL(for: key)
+    guard let data = try? Data(contentsOf: file),
+          let entry = try? JSONDecoder().decode(Entry.self, from: data),
+          entry.key == key,
+          entry.placement.verified
+    else {
+      return nil
+    }
+    return entry.placement
+  }
+
+  func write(_ placement: CoreMLPlacement, url: URL, modelId: String, computeUnits: MLComputeUnits) {
+    guard placement.verified,
+          let key = makeKey(url: url, modelId: modelId, computeUnits: computeUnits)
+    else {
+      return
+    }
+    do {
+      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+      let data = try JSONEncoder().encode(Entry(key: key, placement: placement))
+      try data.write(to: cacheFileURL(for: key), options: .atomic)
+    } catch {
+      VoxLog.engine.debug("CoreML placement cache write skipped model=\(modelId): \(error.localizedDescription)")
+    }
+  }
+
+  private func cacheFileURL(for key: Key) -> URL {
+    let raw = "\(key.modelId)|\(key.osVersion)|\(key.computeUnits)|\(key.artifactSize)|\(key.artifactMtimeNanos)"
+    let digest = SHA256.hash(data: Data(raw.utf8)).map { String(format: "%02x", $0) }.joined()
+    return directory.appendingPathComponent("\(digest).json")
+  }
+}
 
 extension CoreMLPlacement {
   @available(macOS 14.4, iOS 17.4, *)
@@ -67,7 +157,11 @@ extension CoreMLPlacement {
   }
 
   /// Reject CPU fallback, retrying one fresh load before failing closed.
-  static func loadEncoder(url: URL, modelId: String) async throws -> (MLModel, CoreMLPlacement) {
+  static func loadEncoder(
+    url: URL,
+    modelId: String,
+    cache: CoreMLPlacementCache = .shared
+  ) async throws -> (MLModel, CoreMLPlacement) {
     guard #available(macOS 14.4, iOS 17.4, *) else {
       throw StreamingASRError.unavailable(
         "Verified ANE placement requires macOS 14.4 / iOS 17.4 or newer")
@@ -78,13 +172,22 @@ extension CoreMLPlacement {
       var model: MLModel? = try await ASRLoadStage(modelId: modelId, component: "encoder", phase: "model-load", attempt: attempt).measureAsync {
         try await MLModel.load(contentsOf: url, configuration: config)
       }
+      if attempt == 1, let cached = cache.read(url: url, modelId: modelId, computeUnits: config.computeUnits), let model {
+        VoxLog.engine.info(
+          "CoreML placement cached model=\(modelId) ane=\(cached.neuralEngineOperations) cpu=\(cached.cpuOperations) gpu=\(cached.gpuOperations) aneCostFraction=\(cached.neuralEngineCostFraction ?? 0)"
+        )
+        return (model, cached)
+      }
       let placement = try await ASRLoadStage(modelId: modelId, component: "encoder", phase: "compute-plan", attempt: attempt).measureAsync {
         try await read(url: url, configuration: config)
       }
       VoxLog.engine.info(
         "CoreML placement model=\(modelId) attempt=\(attempt) ane=\(placement.neuralEngineOperations) cpu=\(placement.cpuOperations) gpu=\(placement.gpuOperations) unknown=\(placement.unknownOperations) aneCompute=\(placement.neuralEngineComputeOperations) cpuCompute=\(placement.cpuComputeOperations) aneCostFraction=\(placement.neuralEngineCostFraction ?? 0)"
       )
-      if placement.verified, let model { return (model, placement) }
+      if placement.verified, let model {
+        cache.write(placement, url: url, modelId: modelId, computeUnits: config.computeUnits)
+        return (model, placement)
+      }
       model = nil  // Release the failed instance before retrying; never keep a CPU duplicate.
       VoxLog.engine.warning(
         "Encoder ANE placement failed model=\(modelId); \(attempt == 1 ? "retrying" : "refusing CPU fallback")"

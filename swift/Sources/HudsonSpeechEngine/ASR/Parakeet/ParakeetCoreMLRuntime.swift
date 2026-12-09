@@ -167,15 +167,16 @@ actor ParakeetCoreMLRuntime: ParakeetRuntime {
         }
     }
 
-    /// Runs the long-form path once on silence, with every chunk worker busy.
+    /// Runs one silent pass so Core ML compiles the ANE execution plan before the first real take.
     ///
-    /// Loading a model does not prepare it for the Neural Engine. Each parallel
-    /// prediction stream is compiled on first use, about 30 s apiece when the
-    /// system cache is cold, so without this the first dictation longer than
-    /// 15 s pays for every compile while the user waits.
+    /// Loading a model does not prepare it for the Neural Engine. Each concurrent
+    /// prediction stream compiles on first use (~30 s when the E5 cache is cold).
+    /// With single-stream execution every chunk shares the same padded shape and
+    /// stream, so one 15 s silent pass warms both short and long-form dictations.
     private func prime(session: Session) async {
         let started = Date()
-        let chunks = max(1, inferenceConfig.parallelChunkConcurrency) + 1
+        let concurrency = max(1, inferenceConfig.parallelChunkConcurrency)
+        let chunks = concurrency == 1 ? 1 : concurrency + 1
         let silence = [Float](repeating: 0, count: ParakeetConstants.maxModelSamples * chunks)
         do {
             _ = try await session.transcribe(silence)
